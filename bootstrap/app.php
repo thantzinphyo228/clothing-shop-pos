@@ -11,8 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'python.auth' => \App\Http\Middleware\EnsurePythonAuthenticated::class,
+            'python.permission' => \App\Http\Middleware\EnsurePythonPermission::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+
+    

@@ -124,7 +124,7 @@ def delete_existing_permission(
         }
 
     except PermissionError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        raise HTTPException(status_code=403, detail=str(error))
 
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))

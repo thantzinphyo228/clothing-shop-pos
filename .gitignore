@@ -22,3 +22,16 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Python
+/python_backend/venv/
+**/__pycache__/
+*.py[cod]
+
+# SQLite Database
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Environment secrets
+.env.*
+!.env.example

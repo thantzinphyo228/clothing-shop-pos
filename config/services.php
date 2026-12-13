@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'python_backend' => [
+        'url' => env('PYTHON_BACKEND_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];

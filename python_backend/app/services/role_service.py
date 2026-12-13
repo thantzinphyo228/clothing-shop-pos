@@ -37,6 +37,11 @@ def create_role(connection, name: str, description: str | None = None):
     ).fetchone()
 
 def update_role(connection, role_id: int, name: str, description: str | None = None):
+    # Protect built-in system roles
+    if role_id in (1, 2, 3, 4):
+        raise PermissionError(
+            "Cannot modify built-in system roles"
+        )
     # Check role exists
     existing_role = connection.execute(
         "SELECT id FROM roles WHERE id = ?",

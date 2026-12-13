@@ -1,254 +1,259 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Management - Clothing POS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+@extends('layouts.app')
+
+@section('title', 'Product Management - Clothing Shop POS')
+
+@section('content')
+
+    <!-- Heading -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">
+                Product Management
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-1">
+                Manage your clothing inventory, pricing, and stock levels.
+            </p>
+        </div>
+
+        <a href="{{ route('products.create') }}"
+           class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+
+            <i data-lucide="plus" class="w-4 h-4"></i>
+
+            Add New Product
+
+        </a>
+
+    </div>
+
+    <!-- Messages -->
+    @if(session('success'))
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
+    <!-- Products Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+
+            <h2 class="font-semibold text-slate-900">
+                All Products
+            </h2>
+
+            <span class="text-xs text-slate-500">
+                Total: {{ method_exists($products, 'total') ? $products->total() : count($products) }}
+            </span>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left">
+
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                        <th class="py-4 px-4">ID</th>
+                        <th class="py-4 px-4">Product Name</th>
+                        <th class="py-4 px-4">SKU</th>
+                        <th class="py-4 px-4">Category</th>
+                        <th class="py-4 px-4">Size</th>
+                        <th class="py-4 px-4">Color</th>
+                        <th class="py-4 px-4">Purchase</th>
+                        <th class="py-4 px-4">Selling</th>
+                        <th class="py-4 px-4">Stock</th>
+                        <th class="py-4 px-4">Status</th>
+                        <th class="py-4 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-200 text-sm">
+
+                    @forelse($products as $product)
+
+                        <tr class="hover:bg-slate-50">
+
+                            <td class="py-4 px-4 text-slate-500">
+                                #{{ $product->id }}
+                            </td>
+
+                            <td class="py-4 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                                {{ $product->name }}
+                            </td>
+
+                            <td class="py-4 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
+                                {{ $product->sku }}
+                            </td>
+
+                            <td class="py-4 px-4 text-slate-600 whitespace-nowrap">
+                                {{ $product->category?->name ?? 'Uncategorized' }}
+                            </td>
+
+                            <td class="py-4 px-4 text-slate-600">
+                                {{ $product->size ?? '-' }}
+                            </td>
+
+                            <td class="py-4 px-4 text-slate-600">
+                                {{ $product->color ?? '-' }}
+                            </td>
+
+                            <td class="py-4 px-4 text-slate-600 whitespace-nowrap">
+                                {{ number_format($product->purchase_price, 2) }}
+                            </td>
+
+                            <td class="py-4 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                                {{ number_format($product->selling_price, 2) }}
+                            </td>
+
+                            <td class="py-4 px-4 font-semibold {{ $product->stock_quantity <= $product->min_stock_level ? 'text-amber-600' : 'text-slate-900' }}">
+                                {{ $product->stock_quantity }}
+                            </td>
+
+                            <td class="py-4 px-4">
+                                @if($product->is_active)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        Inactive
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td class="py-4 px-4">
+
+                                <div class="flex justify-end items-center gap-2">
+
+                                    <a href="{{ route('products.show', $product) }}"
+                                       class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 text-xs font-semibold transition">
+
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        View
+
+                                    </a>
+
+                                    <a href="{{ route('products.edit', $product) }}"
+                                       class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold transition">
+
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        Edit
+
+                                    </a>
+
+                                    <button type="button"
+                                            onclick="openDeleteModal('{{ route('products.destroy', $product) }}', '{{ addslashes($product->name) }}')"
+                                            class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition">
+
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        Delete
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="11" class="py-12 text-center text-slate-400">
+                                No products found.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        @if($products->hasPages())
+            <div class="p-4 border-t border-slate-200">
+                {{ $products->links() }}
+            </div>
+        @endif
+
+    </section>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-900 text-center">
+                Delete Product?
+            </h3>
+
+            <p class="text-sm text-slate-500 text-center mt-2">
+                Are you sure you want to delete <strong id="delete-item-name" class="text-slate-800"></strong>? This action cannot be undone.
+            </p>
+
+            <form id="delete-form" method="POST" class="flex items-center gap-3 mt-6">
+                @csrf
+                @method('DELETE')
+
+                <button type="button"
+                        onclick="closeDeleteModal()"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+                    Yes, Delete
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+@endsection
+
+@push('scripts')
     <script>
-        tailwind.config = {
-            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        /**
+         * Open the delete confirmation modal and bind the target route and product name.
+         */
+        function openDeleteModal(actionUrl, name) {
+            document.getElementById('delete-form').action = actionUrl;
+            document.getElementById('delete-item-name').textContent = name;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        /**
+         * Close the delete confirmation modal.
+         */
+        function closeDeleteModal() {
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
     </script>
-</head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
-
-<div class="flex min-h-screen">
-    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-20 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 shrink-0">
-        <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
-                    <i data-lucide="shirt" class="w-5 h-5"></i>
-                </div>
-                <span class="font-bold text-white text-lg tracking-tight">Clothing POS</span>
-            </div>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-1">
-            <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Main Menu</p>
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                <span>Dashboard</span>
-            </a>
-            <a href="{{ route('categories.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="folder" class="w-4 h-4"></i>
-                <span>Categories</span>
-            </a>
-            <a href="{{ route('products.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm shadow-indigo-500/20">
-                <i data-lucide="package" class="w-4 h-4"></i>
-                <span>Products</span>
-            </a>
-            <a href="{{ route('customers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="users" class="w-4 h-4"></i>
-                <span>Customers</span>
-            </a>
-            <a href="{{ route('suppliers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="factory" class="w-4 h-4"></i>
-                <span>Suppliers</span>
-            </a>
-
-            <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-6 mb-2">Transactions</p>
-            <a href="{{ route('purchases.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                <span>Purchases</span>
-            </a>
-            <a href="{{ route('sales.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="banknote" class="w-4 h-4"></i>
-                <span>Sales</span>
-            </a>
-            <a href="{{ route('customer-payments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="credit-card" class="w-4 h-4"></i>
-                <span>Customer Payments</span>
-            </a>
-            <a href="{{ route('expenses.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="receipt" class="w-4 h-4"></i>
-                <span>Expenses</span>
-            </a>
-
-            <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-6 mb-2">Business</p>
-            <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                <span>Reports</span>
-            </a>
-        </nav>
-    </aside>
-
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col min-w-0">
-        <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-10">
-            <div class="flex items-center gap-3">
-                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <span class="text-sm font-medium text-slate-500">Clothing Shop POS</span>
-            </div>
-        </header>
-
-        <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <nav class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-2">
-                        <a href="{{ route('dashboard') }}" class="hover:text-indigo-600">Dashboard</a>
-                        <span>/</span>
-                        <span class="text-slate-900">Products</span>
-                    </nav>
-                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Product Management</h1>
-                </div>
-                <a href="{{ route('products.create') }}" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm shadow-indigo-500/20 transition-all">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Add New Product</span>
-                </a>
-            </div>
-
-            @if(session('success'))
-                <div class="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-                    <h2 class="text-base font-semibold text-slate-900">All Products</h2>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                <th class="py-3.5 px-4">ID</th>
-                                <th class="py-3.5 px-4">Product Name</th>
-                                <th class="py-3.5 px-4">SKU</th>
-                                <th class="py-3.5 px-4">Category</th>
-                                <th class="py-3.5 px-4">Size</th>
-                                <th class="py-3.5 px-4">Color</th>
-                                <th class="py-3.5 px-4">Purchase</th>
-                                <th class="py-3.5 px-4">Selling</th>
-                                <th class="py-3.5 px-4">Stock</th>
-                                <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-sm">
-                            @forelse($products as $product)
-                                <tr class="hover:bg-slate-50/80 transition-colors">
-                                    <td class="py-3.5 px-4 text-slate-500 font-medium">#{{ $product->id }}</td>
-                                    <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">{{ $product->name }}</td>
-                                    <td class="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">{{ $product->sku }}</td>
-                                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ $product->category?->name ?? 'Uncategorized' }}</td>
-                                    <td class="py-3.5 px-4 text-slate-600">{{ $product->size ?? '-' }}</td>
-                                    <td class="py-3.5 px-4 text-slate-600">{{ $product->color ?? '-' }}</td>
-                                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ number_format($product->purchase_price, 2) }}</td>
-                                    <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">{{ number_format($product->selling_price, 2) }}</td>
-                                    <td class="py-3.5 px-4 font-semibold {{ $product->stock_quantity <= $product->min_stock_level ? 'text-amber-600' : 'text-slate-900' }}">
-                                        {{ $product->stock_quantity }}
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        @if($product->is_active)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Inactive
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <div class="flex items-center justify-end gap-2">
-                                            <a href="{{ route('products.show', $product) }}" class="p-2 rounded-lg text-sky-600 bg-sky-50 hover:bg-sky-100 transition-colors" title="View">
-                                                <i data-lucide="eye" class="w-4 h-4"></i>
-                                            </a>
-                                            <a href="{{ route('products.edit', $product) }}" class="p-2 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors" title="Edit">
-                                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                                            </a>
-                                            <button type="button"
-                                                onclick="openDeleteModal('{{ route('products.destroy', $product) }}', '{{ addslashes($product->name) }}')"
-                                                class="p-2 rounded-lg text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors" title="Delete">
-                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="11" class="py-12 text-center text-slate-400">
-                                        No products found.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($products->hasPages())
-                    <div class="p-4 border-t border-slate-200">
-                        {{ $products->links() }}
-                    </div>
-                @endif
-            </div>
-        </main>
-
-        <footer class="py-6 text-center text-xs text-slate-400">
-            Clothing Shop POS | Product Management
-        </footer>
-    </div>
-</div>
-
-<!-- Custom Delete Confirmation Modal -->
-<div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
-        <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
-            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-        </div>
-        <h3 class="text-lg font-bold text-slate-900 text-center">Delete Product?</h3>
-        <p class="text-sm text-slate-500 text-center mt-2">
-            Are you sure you want to delete <strong id="delete-item-name" class="text-slate-800"></strong>? This action cannot be undone.
-        </p>
-        <form id="delete-form" method="POST" class="flex items-center gap-3 mt-6">
-            @csrf
-            @method('DELETE')
-            <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                Cancel
-            </button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
-                Yes, Delete
-            </button>
-        </form>
-    </div>
-</div>
-
-<script>
-    lucide.createIcons();
-
-    function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('-translate-x-full');
-        document.getElementById('sidebar-backdrop').classList.toggle('hidden');
-    }
-
-    function openDeleteModal(actionUrl, name) {
-        document.getElementById('delete-form').action = actionUrl;
-        document.getElementById('delete-item-name').textContent = name;
-        const modal = document.getElementById('delete-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function closeDeleteModal() {
-        const modal = document.getElementById('delete-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
-</script>
-</body>
-</html>
+@endpush

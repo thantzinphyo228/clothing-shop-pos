@@ -95,11 +95,16 @@ def update_existing_role(
             ).fetchone()[0]
         }
 
+    
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))
 
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
+
 
 # DELETE: Delete existing role
 @router.delete("/{role_id}")
